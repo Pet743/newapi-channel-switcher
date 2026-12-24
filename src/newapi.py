@@ -26,6 +26,11 @@ class PostgresChannelRepository:
     def _connect(self):
         return psycopg.connect(self.dsn, autocommit=False)
 
+    def get_pricing_groups(self) -> list[str]:
+        with self._connect() as conn:
+            rows = conn.execute("SELECT name FROM public.switcher_pricing_groups")
+            return [name for (name,) in rows if name]
+
     def get_channels(self, ids: Iterable[int] | None = None) -> list[Channel]:
         with self._connect() as conn:
             if ids is not None:

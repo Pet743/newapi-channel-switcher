@@ -4,7 +4,8 @@
 
 ## 功能
 
-- 后台自定义分组。
+- 后台自定义分组。新建时实时读取 New API 定价分组（GroupRatio），包括未绑定渠道和未公开的分组。已从定价中移除的渠道旧分组不再列出，已有管理配置保持不变。
+- 首次部署或升级前，请用数据库管理员在 New API 的 PostgreSQL 库中执行 [sql/pricing_groups.sql](sql/pricing_groups.sql)。如服务账号不同，请替换脚本中的 `newapi_channel_switcher`。只授予视图查询权限，无需开放 options 表。未绑定单一分组渠道时可以建组，配置渠道后才能启用切换。
 - 每个分组选择渠道 ID，独立设置优先级（数字越大越优先）。
 - 查看 newapi 实例中的渠道状态、原分组和地址。
 - 手动测试单个渠道，测试模型固定为 `gpt-6.1-sol`，请求内容为 `ping`、`max_tokens=1`。
@@ -40,6 +41,7 @@ docker compose up -d --build
 ## API
 
 - `GET /api/groups`：分组及渠道配置。
+- `GET /api/pricing-groups`：管理员可选的 New API 定价分组名称。
 - `GET /api/channels`：读取 newapi 渠道（密钥不会返回）。
 - `POST /api/groups`：提交 `{"name":"备用线路","newapi_group":"newapi中的分组名称"}` 新建分组。
 - `POST /api/groups/{id}/channels`：提交 `{"channels":[{"channel_id":48,"priority":100}]}`。

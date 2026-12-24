@@ -100,6 +100,8 @@ class Handler(BaseHTTPRequestHandler):
                 live_ids = {c.id for c in service.repository.get_channels()}
                 for g in groups: g['channels']=[r for r in store.candidates(g['id']) if r['channel_id'] in live_ids]
                 return self._json(200,{'groups':groups})
+            if path=='/api/pricing-groups':
+                return self._json(200,{'groups':service.repository.get_pricing_groups()})
             if path=='/api/channels': return self._json(200,{'channels':[c.public() for c in service.repository.get_channels()],'tests':store.test_results()})
             if path=='/api/events': return self._json(200,{'events':store.recent_events()})
             return self._json(404,{'error':'接口不存在'})
@@ -113,6 +115,8 @@ class Handler(BaseHTTPRequestHandler):
                 if path=='/api/groups':
                     newapi_group=str(body.get('newapi_group',''))
                     if not newapi_group: raise ValueError('请选择newapi分组')
+                    if newapi_group not in service.repository.get_pricing_groups():
+                        raise ValueError('该定价分组已不存在，请重新打开新建窗口')
                     return self._json(201,store.create_group(str(body.get('name','')),newapi_group,
                                                            body.get('error_window_seconds',5),body.get('error_threshold',3)))
                 if path.startswith('/api/groups/'):

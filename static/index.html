@@ -43,7 +43,13 @@ if(action==='restore'){if(!confirm('恢复该分组接管前的渠道启停状�
 if(action==='rename'){const name=prompt('分组名称',g.name);if(name)await api(`groups/${g.id}`,{name})}
 if(action==='delete'){if(g.enabled)throw Error('请先暂停或恢复');if(!confirm('删除分组配置？渠道启停状态将保留。'))return;await api(`groups/${g.id}`,undefined,'DELETE');dirty=false;ruleDirty=false;state.selected=null}
 await load()})});
-$('#new-group').onclick=()=>{const groups=[...new Set(state.channels.map(c=>c.group).filter(s=>s&&!s.includes(',')))];$('#create-target').innerHTML=groups.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('');$('#create-dialog').showModal();$('#create-name').focus()};
+$('#new-group').onclick=e=>busy(e.currentTarget,async()=>{
+  const {groups}=await api('pricing-groups');
+  if(!groups.length)throw Error('New API 暂无定价分组');
+  $('#create-target').replaceChildren(...groups.map(name=>new Option(name,name)));
+  $('#create-dialog').showModal();
+  $('#create-name').focus();
+});
 $('#cancel-create').onclick=()=>$('#create-dialog').close();
 $('#create-form').onsubmit=async e=>{e.preventDefault();await busy(e.submitter,async()=>{const g=await api('groups',{name:$('#create-name').value,newapi_group:$('#create-target').value});$('#create-dialog').close();state.selected=g.id;dirty=false;ruleDirty=false;await load()})};
 $('#refresh').onclick=()=>load();load();setInterval(load,10000);
