@@ -3,7 +3,7 @@ import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from src.core import Channel
-from src.newapi import UpstreamTester
+from src.newapi import UpstreamTester, channel_in_group
 
 class Upstream(BaseHTTPRequestHandler):
     def do_POST(self):
@@ -14,6 +14,12 @@ class Upstream(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
 
 class TestNewAPI(unittest.TestCase):
+    def test_channel_in_group_supports_multiple_groups(self):
+        self.assertTrue(channel_in_group("Gpt稳定分组（推荐）备用线路！,Gpt企业稳定分组", "Gpt稳定分组（推荐）备用线路！"))
+        self.assertTrue(channel_in_group("Gpt稳定分组（推荐）备用线路！,Gpt企业稳定分组", "Gpt企业稳定分组"))
+        self.assertFalse(channel_in_group("Gpt稳定分组（推荐）备用线路！,Gpt企业稳定分组", "gpt特价分组"))
+        self.assertFalse(channel_in_group("", "Gpt企业稳定分组"))
+
     def setUp(self):
         self.server=ThreadingHTTPServer(('127.0.0.1',0),Upstream)
         self.server.answer=(200,{'choices':[{'message':{'content':'pong'}}]})

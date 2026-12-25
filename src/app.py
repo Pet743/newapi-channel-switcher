@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from .core import LogWatcher, SwitchEngine
-from .newapi import PostgresChannelRepository, UpstreamTester
+from .newapi import PostgresChannelRepository, UpstreamTester, channel_in_group
 from .store import ConfigStore
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -53,8 +53,8 @@ class Service:
         if target_group:
             for c in channels:
                 # newapi 的 status 是全局状态，多分组渠道会影响别组，故不能单独接管。
-                if c.group != target_group: raise ValueError(f'渠道 #{c.id} 不属于所选单一newapi分组')
-            extras = [c.id for c in all_channels if c.group==target_group and c.status==1 and c.id not in ids]
+                if not channel_in_group(c.group, target_group): raise ValueError(f'渠道 #{c.id} 不属于所选newapi分组')
+            extras = [c.id for c in all_channels if channel_in_group(c.group, target_group) and c.status==1 and c.id not in ids]
             if extras: raise ValueError(f'该newapi分组还有启用渠道 {extras}，请一并纳入以保证单活')
         self.store.replace_candidates(gid,rows)
         self.store.save_snapshot(gid,channels)

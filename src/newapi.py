@@ -16,6 +16,11 @@ except ImportError:  # pragma: no cover - local tests can use MemoryRepository
 CHANNEL_COLUMNS = "id,name,status,\"group\",priority,weight,base_url,key,models,setting"
 
 
+def channel_in_group(channel_group: str, target_group: str) -> bool:
+    """Return whether a comma-separated New API group field contains target_group."""
+    return target_group in {item.strip() for item in (channel_group or "").split(",") if item.strip()}
+
+
 class PostgresChannelRepository:
     def __init__(self, dsn: str):
         if psycopg is None:
