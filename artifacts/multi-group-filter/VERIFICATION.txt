@@ -24,3 +24,7 @@ RESTORED_EXIT_STATUS=0
 restored_behavior=rollback copy restored to original hash; working MODIFIED_FILE remains changed
 LIVE_FINDING=channels 48 and 73 have group field 'Gpt稳定分组（推荐）备用线路！,Gpt企业稳定分组' and were previously hidden by strict equality
 LIVE_EXPECTED=4 candidates 75,48,73,80 visible after deployment
+DEPLOYMENT=New API channel switcher image newapi-channel-switcher:da6ba66; container healthy; authenticated GET /api/groups returned candidates 75,48,73,80; GET / returned comma-membership UI predicate
+DEPLOYMENT_EXIT_STATUS=0
+GITHUB_COMMIT=da6ba6669ea14fb6affd60acc8c8ce048b5d7412
+GITHUB_PR=https://github.com/Pet743/newapi-channel-switcher/pull/1; headRefOid=da6ba6669ea14fb6affd60acc8c8ce048b5d7412
